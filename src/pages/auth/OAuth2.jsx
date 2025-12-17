@@ -1,20 +1,29 @@
+import { useMeQuery } from '../../queries/usersQueries';
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 function OAuth2() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const accessToken = searchParams.get("accessToken")
+  const accessToken = searchParams.get("accessToken"); // get 요청에 사용된 params를 가져옴
+
+  if (!!accessToken) {
+    localStorage.setItem("AccessToken", accessToken);
+  }
+  const meQuery = useMeQuery();
 
   useEffect(() => {
-    console.log(accessToken);
-    if (!!accessToken) {
-      alert("로그인 성공!");
-    } else {
-      alert("로그인 후 이용바랍니다.");
-      navigate("/auth/login");
+    const { isLoading, data } = meQuery;
+    if (!isLoading) {
+      if (data.status !== 200) {
+        alert("인증이 필요합니다.");
+        navigate("/auth/login");
+      } else {
+        alert("로그인 성공");
+        navigate("/")
+      }
     }
-  }, [accessToken])
+  }, [meQuery.data])
   return <></>
 }
 
